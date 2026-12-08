@@ -3,10 +3,9 @@ import { SITE_DEFAULTS } from "@shared/siteSettings";
 import { getArticleBySlug, getCategoryBySlug, getEventBySlug, getSiteSettings, listSitemapEntries } from "../db";
 import { ADMIN_PATH } from "@shared/adminPath";
 import { BRAND } from "@shared/brand";
-import { ENV } from "./env";
 import { escapeHtml } from "./mailer";
 
-export const baseUrl = (req: Request) => ENV.siteUrl || `${req.protocol}://${req.get("host")}`;
+export const baseUrl = (_req: Request) => `https://${BRAND.domain}`;
 
 type Meta = { title: string; description: string; image?: string; url: string; type: "website" | "article"; jsonLd?: object };
 
