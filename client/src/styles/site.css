@@ -52,6 +52,20 @@
 .np-dropdown-empty { padding: 10px 16px; color: var(--np-muted); font-size: 12px; }
 .np-nav-search { display: grid; place-items: center; flex: none; width: 44px; margin-left: auto; border: 0; background: transparent; color: var(--forest-deep); cursor: pointer; }
 .np-nav-search:hover { color: var(--orange-dark); }
+.np-menu-toggle { display: none; }
+
+@media (max-width: 900px) {
+  .np-nav .container { flex-wrap: wrap; gap: 0; padding-inline: 18px; }
+  .np-menu-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 10px; border: 0; background: transparent; color: var(--forest-deep); font: 800 13px 'DM Sans', sans-serif; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
+  .np-nav-search { min-height: 48px; }
+  .np-nav > .container > ul { display: none; flex: 0 0 100%; order: 1; max-height: 70dvh; overflow-y: auto; padding-block: 6px 12px; border-top: 1px solid var(--np-rule); }
+  .np-nav.is-menu-open > .container > ul { display: flex; flex-direction: column; }
+  .np-nav > .container > ul > li { display: block; }
+  .np-nav li a, .np-nav-dropdown > button { justify-content: flex-start; width: 100%; min-height: 44px; padding: 12px 10px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+  .np-nav .np-dropdown-menu { position: static; min-width: 0; max-width: none; width: 100%; margin-block: 4px; border: 0; border-left: 2px solid var(--orange); box-shadow: none; }
+  .np-nav .np-dropdown-menu li a { min-height: 44px; }
+  .np-menu-toggle:focus-visible, .np-nav-search:focus-visible, .np-nav a:focus-visible, .np-nav-dropdown > button:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+}
 
 /* ---------- Recherche ---------- */
 .np-search { position: fixed; inset: 0; z-index: 80; display: flex; justify-content: center; align-items: flex-start; padding: 9vh 16px 16px; background: rgba(0,17,58,.62); }

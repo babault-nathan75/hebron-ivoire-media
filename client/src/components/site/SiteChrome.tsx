@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useSiteText } from "@/lib/useSiteText";
 import { formatToday } from "@/lib/format";
-import { ArrowUpRight, ChevronDown, Facebook, Instagram, LoaderCircle, Mail, MapPin, Search, Send, Youtube } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Facebook, Instagram, LoaderCircle, Mail, MapPin, Menu, Search, Send, X, Youtube } from "lucide-react";
 import { toast } from "sonner";
 import { ADMIN_PATH } from "@shared/adminPath";
 import { BrandMark } from "./BrandMark";
@@ -17,6 +17,8 @@ export function SiteHeader() {
   const [location] = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
   const [rubriquesOpen, setRubriquesOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const rubriquesRef = useRef<HTMLLIElement>(null);
   const { data: categories } = trpc.content.categories.useQuery(undefined, { staleTime: 60_000 });
   const visibleCategories = (categories ?? []).filter((category) => category.count > 0);
@@ -31,7 +33,20 @@ export function SiteHeader() {
 
   useEffect(() => {
     setRubriquesOpen(false);
+    setMenuOpen(false);
   }, [location]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      setRubriquesOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!rubriquesOpen) return;
@@ -71,9 +86,25 @@ export function SiteHeader() {
           </div>
         </div>
       </header>
-      <nav className="np-nav" aria-label="Rubriques">
+      <nav className={`np-nav${menuOpen ? " is-menu-open" : ""}`} aria-label="Navigation principale">
         <div className="container">
-          <ul>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="np-menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="np-navigation-links"
+            onClick={() => { setMenuOpen((open) => !open); setRubriquesOpen(false); }}
+          >
+            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            {menuOpen ? "Fermer" : "Menu"}
+          </button>
+          <ul id="np-navigation-links" onClick={(event) => {
+            if ((event.target as HTMLElement).closest("a")) {
+              setMenuOpen(false);
+              setRubriquesOpen(false);
+            }
+          }}>
             <li><Link href="/" className={current === "/" ? "on" : ""}>Accueil</Link></li>
             <li ref={rubriquesRef} className={`np-nav-dropdown${rubriquesOpen ? " is-open" : ""}`}>
               <button
