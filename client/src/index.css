@@ -1217,6 +1217,8 @@ fieldset.admin-card legend { padding: 0 8px; color: var(--orange-dark); font: 70
 .rt-tabs button { padding: 6px 12px; border: 0; border-radius: 6px; background: transparent; color: #5d626b; font: 700 11px 'DM Sans', sans-serif; cursor: pointer; }
 .rt-tabs button.on { background: #fff; color: var(--forest); box-shadow: 0 1px 3px rgba(7, 29, 72,.15); }
 .rt-editor { box-sizing: border-box; width: 100%; padding: 18px 20px; overflow-wrap: anywhere; outline: none; background: #fff; color: var(--ink); font: 500 16px/1.7 'DM Sans', sans-serif; white-space: pre-wrap; }
+/* Some article fonts only load upright faces. Allow the browser to render italics. */
+.rt-editor, .prose-article { font-synthesis: style; }
 .rt-editor:empty::before { content: attr(data-placeholder); color: #8a8e96; pointer-events: none; }
 .rt-editor p { margin: 0 0 1em; }
 .rt-editor h2 { margin: 1em 0 .4em; color: var(--forest-deep); font: 500 26px/1.25 'Playfair Display', Georgia, serif; }
