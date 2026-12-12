@@ -54,7 +54,7 @@ export function RichTextField({ label, value, onChange, rows = 16, placeholder, 
   }
 
   const Btn = ({ title, onClick, children }: { title: string; onClick: () => void; children: React.ReactNode }) => (
-    <button type="button" title={title} aria-label={title} onClick={onClick} disabled={tab === "preview"}>{children}</button>
+    <button type="button" title={title} aria-label={title} onMouseDown={(e) => e.preventDefault()} onClick={onClick} disabled={tab === "preview"}>{children}</button>
   );
 
   return (
