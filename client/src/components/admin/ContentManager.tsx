@@ -224,6 +224,7 @@ function ArticleEditor({ initial, onClose }: { initial: ArticleForm; onClose: ()
     onError: (e) => toast.error(e.message),
   });
   const submit = () => {
+    if (form.kind === "text" && form.body.trim().length < 10) return void toast.error("Le texte de l’article doit contenir au moins 10 caractères.");
     const when = form.publishAt ? new Date(form.publishAt) : null;
     if (when && Number.isNaN(when.getTime())) return void toast.error("Vérifiez la date de publication.");
     if (form.kind !== "text" && !form.mediaUrl) return void toast.error(form.kind === "video" ? "Ajoutez la vidéo (fichier ou lien YouTube)." : "Ajoutez le fichier audio du podcast.");
@@ -278,6 +279,7 @@ function EventEditor({ initial, onClose }: { initial: EventForm; onClose: () => 
     onError: (e) => toast.error(e.message),
   });
   const submit = () => {
+    if (form.details.trim().length < 10) return void toast.error("Le programme doit contenir au moins 10 caractères.");
     const startsAt = new Date(form.startsAt);
     const endsAt = form.endsAt ? new Date(form.endsAt) : null;
     if (Number.isNaN(startsAt.getTime()) || (endsAt && (Number.isNaN(endsAt.getTime()) || endsAt < startsAt))) return void toast.error("Vérifiez les dates de l’événement.");

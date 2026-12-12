@@ -1,50 +1,135 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCloudinaryUpload } from "@/lib/cloudinary";
 import { ArticleBody } from "@/components/site/ArticleBody";
 import { Bold, Heading2, Heading3, Image as ImageIcon, Italic, Link2, List, ListOrdered, LoaderCircle, Paperclip, Quote } from "lucide-react";
 import { toast } from "sonner";
+import { editorHtmlToMarkdown, markdownToEditorHtml } from "./richTextMarkup";
 
 type Props = { label: string; value: string; onChange: (value: string) => void; rows?: number; placeholder?: string; footer?: React.ReactNode; required?: boolean };
+type Tab = "write" | "preview";
 
-/** Textarea with a formatting toolbar, media upload (image / audio / video) and a live preview. */
+const SAFE_URL = /^(https?:\/\/|mailto:|\/|#)/i;
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+/** Visual rich-text editor that stores the article's existing Markdown format. */
 export function RichTextField({ label, value, onChange, rows = 16, placeholder, footer, required = true }: Props) {
-  const ref = useRef<HTMLTextAreaElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
   const files = useRef<HTMLInputElement>(null);
-  const [tab, setTab] = useState<"write" | "preview">("write");
+  const savedRange = useRef<Range | null>(null);
+  const syncedValue = useRef<string | null>(null);
+  const lastTab = useRef<Tab>("preview");
+  const [tab, setTab] = useState<Tab>("write");
   const [busy, setBusy] = useState(false);
+  const [activeFormats, setActiveFormats] = useState({ bold: false, italic: false });
   const uploadFile = useCloudinaryUpload();
 
-  function edit(fn: (selected: string) => { text: string; select?: [number, number] }) {
-    const el = ref.current;
-    if (!el) return;
-    const { selectionStart: start, selectionEnd: end } = el;
-    const { text, select } = fn(value.slice(start, end));
-    onChange(value.slice(0, start) + text + value.slice(end));
-    requestAnimationFrame(() => {
-      el.focus();
-      const [a, b] = select ?? [text.length, text.length];
-      el.setSelectionRange(start + a, start + b);
-    });
+  useEffect(() => {
+    if (tab === "write" && editor.current && (lastTab.current !== "write" || syncedValue.current !== value)) {
+      editor.current.innerHTML = markdownToEditorHtml(value);
+      syncedValue.current = value;
+    }
+    lastTab.current = tab;
+  }, [tab, value]);
+
+  useEffect(() => {
+    const updateFormats = () => {
+      const selection = window.getSelection();
+      const inEditor = Boolean(selection?.anchorNode && editor.current?.contains(selection.anchorNode));
+      setActiveFormats({
+        bold: inEditor && document.queryCommandState("bold"),
+        italic: inEditor && document.queryCommandState("italic"),
+      });
+    };
+    document.addEventListener("selectionchange", updateFormats);
+    return () => document.removeEventListener("selectionchange", updateFormats);
+  }, []);
+
+  function rememberSelection() {
+    const selection = window.getSelection();
+    const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    savedRange.current = range && editor.current?.contains(range.commonAncestorContainer) ? range.cloneRange() : null;
   }
-  const wrap = (mark: string, fallback: string) => () => edit((s) => { const t = s || fallback; return { text: `${mark}${t}${mark}`, select: [mark.length, mark.length + t.length] }; });
-  const linePrefix = (prefix: string, fallback: string) => () => edit((s) => { const t = (s || fallback).split("\n").map((l) => prefix + l).join("\n"); return { text: `\n\n${t}\n\n` }; });
-  const numbered = () => edit((s) => ({ text: `\n\n${(s || "Élément").split("\n").map((l, i) => `${i + 1}. ${l}`).join("\n")}\n\n` }));
-  const link = () => {
+
+  function restoreSelection() {
+    const el = editor.current;
+    if (!el) return;
+    el.focus();
+    const range = savedRange.current;
+    if (range && el.contains(range.commonAncestorContainer)) {
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+    savedRange.current = null;
+  }
+
+  function syncBody() {
+    const el = editor.current;
+    if (!el) return;
+    const body = editorHtmlToMarkdown(el.innerHTML);
+    if (body.length > 100_000) {
+      el.innerHTML = markdownToEditorHtml(syncedValue.current ?? "");
+      toast.error("Le texte ne peut pas dépasser 100 000 caractères.");
+      return;
+    }
+    if (body !== syncedValue.current) {
+      syncedValue.current = body;
+      onChange(body);
+    }
+  }
+
+  function runCommand(command: string, commandValue?: string) {
+    restoreSelection();
+    if (!document.execCommand(command, false, commandValue)) {
+      toast.error("La mise en forme n’a pas pu être appliquée.");
+      return;
+    }
+    setActiveFormats({
+      bold: document.queryCommandState("bold"),
+      italic: document.queryCommandState("italic"),
+    });
+    syncBody();
+  }
+
+  function insertHtml(html: string) {
+    restoreSelection();
+    if (!document.execCommand("insertHTML", false, html)) {
+      toast.error("Le contenu n’a pas pu être inséré.");
+      return false;
+    }
+    syncBody();
+    return true;
+  }
+
+  function addLink() {
     const url = window.prompt("Adresse du lien (https://…)");
-    if (url) edit((s) => ({ text: `[${s || "texte du lien"}](${url})` }));
-  };
-  const embed = () => {
+    if (!url) return;
+    const safeUrl = url.trim();
+    if (!SAFE_URL.test(safeUrl)) return void toast.error("Utilisez une adresse https:// ou mailto: valide.");
+
+    const selectedText = Boolean(savedRange.current && !savedRange.current.collapsed && editor.current?.contains(savedRange.current.commonAncestorContainer));
+    if (selectedText) runCommand("createLink", safeUrl);
+    else insertHtml(`<a href="${escapeHtml(safeUrl)}">texte du lien</a>`);
+  }
+
+  function addEmbed() {
     const url = window.prompt("Adresse d’une vidéo YouTube, d’une vidéo ou d’un audio (https://…)");
-    if (url) edit(() => ({ text: `\n\n${url.trim()}\n\n` }));
-  };
+    if (!url) return;
+    const safeUrl = url.trim();
+    if (!/^https:\/\//i.test(safeUrl)) return void toast.error("Utilisez une adresse https:// valide.");
+    insertHtml(`<br><br>${escapeHtml(safeUrl)}<br><br>`);
+  }
 
   async function upload(file?: File) {
     if (!file) return;
     setBusy(true);
     try {
       const { url, kind } = await uploadFile(file);
-      edit(() => ({ text: kind === "image" ? `\n\n![Légende de l’image](${url})\n\n` : `\n\n${url}\n\n` }));
-      toast.success(kind === "image" ? "Image insérée." : kind === "video" ? "Vidéo insérée." : "Audio inséré.");
+      const html = kind === "image"
+        ? `<br><br><img src="${escapeHtml(url)}" alt="Légende de l’image"><br><br>`
+        : `<br><br>${escapeHtml(url)}<br><br>`;
+      if (insertHtml(html)) toast.success(kind === "image" ? "Image insérée." : kind === "video" ? "Vidéo insérée." : "Audio inséré.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Échec du téléversement.");
     } finally {
@@ -53,8 +138,17 @@ export function RichTextField({ label, value, onChange, rows = 16, placeholder, 
     }
   }
 
-  const Btn = ({ title, onClick, children }: { title: string; onClick: () => void; children: React.ReactNode }) => (
-    <button type="button" title={title} aria-label={title} onMouseDown={(e) => e.preventDefault()} onClick={onClick} disabled={tab === "preview"}>{children}</button>
+  const Btn = ({ title, onClick, children, active = false }: { title: string; onClick: () => void; children: React.ReactNode; active?: boolean }) => (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      aria-pressed={active}
+      className={active ? "is-active" : ""}
+      onMouseDown={(event) => { event.preventDefault(); rememberSelection(); }}
+      onClick={onClick}
+      disabled={tab === "preview"}
+    >{children}</button>
   );
 
   return (
@@ -62,25 +156,39 @@ export function RichTextField({ label, value, onChange, rows = 16, placeholder, 
       <span>{label}</span>
       <div className="rt">
         <div className="rt-bar">
-          <Btn title="Intertitre" onClick={linePrefix("## ", "Intertitre")}><Heading2 size={16} /></Btn>
-          <Btn title="Sous-titre" onClick={linePrefix("### ", "Sous-titre")}><Heading3 size={16} /></Btn>
-          <Btn title="Gras" onClick={wrap("**", "texte")}><Bold size={16} /></Btn>
-          <Btn title="Italique" onClick={wrap("*", "texte")}><Italic size={16} /></Btn>
-          <Btn title="Citation" onClick={linePrefix("> ", "Citation")}><Quote size={16} /></Btn>
-          <Btn title="Liste à puces" onClick={linePrefix("- ", "Élément")}><List size={16} /></Btn>
-          <Btn title="Liste numérotée" onClick={numbered}><ListOrdered size={16} /></Btn>
-          <Btn title="Lien" onClick={link}><Link2 size={16} /></Btn>
+          <Btn title="Intertitre" onClick={() => runCommand("formatBlock", "<h2>")}><Heading2 size={16} /></Btn>
+          <Btn title="Sous-titre" onClick={() => runCommand("formatBlock", "<h3>")}><Heading3 size={16} /></Btn>
+          <Btn title="Gras" active={activeFormats.bold} onClick={() => runCommand("bold")}><Bold size={16} /></Btn>
+          <Btn title="Italique" active={activeFormats.italic} onClick={() => runCommand("italic")}><Italic size={16} /></Btn>
+          <Btn title="Citation" onClick={() => runCommand("formatBlock", "<blockquote>")}><Quote size={16} /></Btn>
+          <Btn title="Liste à puces" onClick={() => runCommand("insertUnorderedList")}><List size={16} /></Btn>
+          <Btn title="Liste numérotée" onClick={() => runCommand("insertOrderedList")}><ListOrdered size={16} /></Btn>
+          <Btn title="Lien" onClick={addLink}><Link2 size={16} /></Btn>
           <span className="rt-sep" />
           <Btn title="Téléverser une image, une vidéo ou un audio" onClick={() => files.current?.click()}>{busy ? <LoaderCircle className="spin" size={16} /> : <ImageIcon size={16} />}</Btn>
-          <Btn title="Intégrer YouTube / un lien vidéo ou audio" onClick={embed}><Paperclip size={16} /></Btn>
+          <Btn title="Intégrer YouTube / un lien vidéo ou audio" onClick={addEmbed}><Paperclip size={16} /></Btn>
           <div className="rt-tabs">
             <button type="button" className={tab === "write" ? "on" : ""} onClick={() => setTab("write")}>Écrire</button>
             <button type="button" className={tab === "preview" ? "on" : ""} onClick={() => setTab("preview")}>Aperçu</button>
           </div>
         </div>
         {tab === "write"
-          ? <textarea ref={ref} className="adm-body" required={required} minLength={required ? 10 : undefined} maxLength={100000} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
-          : <div className="rt-preview">{value.trim() ? <ArticleBody source={value} /> : <p className="adm-muted">Rien à prévisualiser pour l’instant.</p>}</div>}
+          ? <div
+              key="write"
+              ref={editor}
+              className="rt-editor adm-body"
+              contentEditable
+              suppressContentEditableWarning
+              role="textbox"
+              aria-label={label}
+              aria-multiline="true"
+              aria-required={required}
+              aria-invalid={required && value.trim().length < 10}
+              data-placeholder={placeholder}
+              style={{ minHeight: `${Math.max(320, rows * 24)}px` }}
+              onInput={syncBody}
+            />
+          : <div key="preview" className="rt-preview">{value.trim() ? <ArticleBody source={value} /> : <p className="adm-muted">Rien à prévisualiser pour l’instant.</p>}</div>}
         <input ref={files} type="file" accept="image/*,video/*,audio/*" hidden onChange={(e) => void upload(e.target.files?.[0])} />
       </div>
       {footer}
