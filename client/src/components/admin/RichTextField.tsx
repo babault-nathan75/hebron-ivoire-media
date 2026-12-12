@@ -92,6 +92,23 @@ export function RichTextField({ label, value, onChange, rows = 16, placeholder, 
     syncBody();
   }
 
+  function runInlineCommand(command: "bold" | "italic") {
+    restoreSelection();
+    const selection = window.getSelection();
+    if (selection?.isCollapsed) {
+      const anchor = selection.anchorNode;
+      const element = anchor?.nodeType === Node.ELEMENT_NODE ? anchor as Element : anchor?.parentElement;
+      const block = element?.closest("p, div, li, blockquote, h2, h3");
+      if (block && editor.current?.contains(block) && block.textContent?.trim()) {
+        const range = document.createRange();
+        range.selectNodeContents(block);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }
+    runCommand(command);
+  }
+
   function insertHtml(html: string) {
     restoreSelection();
     if (!document.execCommand("insertHTML", false, html)) {
@@ -158,8 +175,8 @@ export function RichTextField({ label, value, onChange, rows = 16, placeholder, 
         <div className="rt-bar">
           <Btn title="Intertitre" onClick={() => runCommand("formatBlock", "<h2>")}><Heading2 size={16} /></Btn>
           <Btn title="Sous-titre" onClick={() => runCommand("formatBlock", "<h3>")}><Heading3 size={16} /></Btn>
-          <Btn title="Gras" active={activeFormats.bold} onClick={() => runCommand("bold")}><Bold size={16} /></Btn>
-          <Btn title="Italique" active={activeFormats.italic} onClick={() => runCommand("italic")}><Italic size={16} /></Btn>
+          <Btn title="Gras" active={activeFormats.bold} onClick={() => runInlineCommand("bold")}><Bold size={16} /></Btn>
+          <Btn title="Italique" active={activeFormats.italic} onClick={() => runInlineCommand("italic")}><Italic size={16} /></Btn>
           <Btn title="Citation" onClick={() => runCommand("formatBlock", "<blockquote>")}><Quote size={16} /></Btn>
           <Btn title="Liste à puces" onClick={() => runCommand("insertUnorderedList")}><List size={16} /></Btn>
           <Btn title="Liste numérotée" onClick={() => runCommand("insertOrderedList")}><ListOrdered size={16} /></Btn>
