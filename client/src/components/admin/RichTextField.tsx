@@ -22,7 +22,7 @@ export function RichTextField({ label, value, onChange, rows = 16, placeholder, 
     onChange(value.slice(0, start) + text + value.slice(end));
     requestAnimationFrame(() => {
       el.focus();
-      const [a, b] = select ?? [start + text.length, start + text.length];
+      const [a, b] = select ?? [text.length, text.length];
       el.setSelectionRange(start + a, start + b);
     });
   }
