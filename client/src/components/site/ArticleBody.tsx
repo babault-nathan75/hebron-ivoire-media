@@ -6,16 +6,17 @@ const SAFE_URL = /^(https?:\/\/|mailto:|\/|#)/i;
 
 function inline(text: string, keyBase: string): ReactNode[] {
   const out: ReactNode[] = [];
-  const pattern = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  const pattern = /\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
   let last = 0;
   let match: RegExpExecArray | null;
   let i = 0;
   while ((match = pattern.exec(text))) {
     if (match.index > last) out.push(text.slice(last, match.index));
     const key = `${keyBase}-${i++}`;
-    if (match[1] !== undefined) out.push(<strong key={key}>{inline(match[1], key)}</strong>);
-    else if (match[2] !== undefined) out.push(<em key={key}>{inline(match[2], key)}</em>);
-    else if (SAFE_URL.test(match[4])) out.push(<a key={key} href={match[4]} target={match[4].startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{match[3]}</a>);
+    if (match[1] !== undefined) out.push(<strong key={key}><em>{inline(match[1], key)}</em></strong>);
+    else if (match[2] !== undefined) out.push(<strong key={key}>{inline(match[2], key)}</strong>);
+    else if (match[3] !== undefined) out.push(<em key={key}>{inline(match[3], key)}</em>);
+    else if (SAFE_URL.test(match[5])) out.push(<a key={key} href={match[5]} target={match[5].startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{match[4]}</a>);
     else out.push(match[0]);
     last = match.index + match[0].length;
   }
