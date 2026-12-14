@@ -934,6 +934,21 @@ fieldset.admin-card legend { padding: 0 8px; color: var(--orange-dark); font: 70
 .adm-btn-primary:hover:not(:disabled) { background: var(--forest-deep); transform: translateY(-1px); }
 .adm-btn-ghost { background: #fff; border-color: #d9e4dd; color: var(--forest-deep); }
 .adm-btn-ghost:hover { background: var(--sage-light); }
+.admin-grid label > .adm-banner-upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 11px 13px;
+  border: 1px solid #d6e1da;
+  border-radius: 8px;
+  background: #fbfcf9;
+  color: var(--ink);
+  font: 500 13px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.adm-banner-upload:focus-within { outline: 2px solid var(--forest); outline-offset: 2px; }
+.adm-banner-remove:is(:hover, :focus-visible):not(:disabled) { background: #b42318; border-color: #b42318; color: #fff; }
 .adm-btn kbd { padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,.18); font: 600 9px 'DM Sans', sans-serif; }
 .adm-icon { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #dee8e1; border-radius: 8px; background: #fff; color: #5d626b; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
 .adm-icon:hover { background: var(--sage-light); color: var(--forest); }

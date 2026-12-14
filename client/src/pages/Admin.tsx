@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import AdminLogin from "@/components/AdminLogin";
 import { AdminsPanel, SiteSettingsPanel } from "@/components/AdminPanels";
+import { BannersPanel } from "@/components/admin/BannersPanel";
 import { ContentManager, type Kind } from "@/components/admin/ContentManager";
 import { Dashboard } from "@/components/admin/Dashboard";
 import { Guide } from "@/components/admin/Guide";
@@ -174,7 +175,7 @@ export default function Admin() {
         {section === "content" && <ContentManager kind={kind} onKindChange={setKind} />}
         {section === "rubriques" && <RubriquesPanel />}
         {section === "messages" && <MessagesPanel />}
-        {section === "site" && <SiteSettingsPanel />}
+        {section === "site" && <div className="admin-panel"><BannersPanel /><SiteSettingsPanel /></div>}
         {section === "admins" && <AdminsPanel currentEmail={user.email} />}
       </main>
 

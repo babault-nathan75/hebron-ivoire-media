@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import { escapeHtml, mailConfigured, sendMail } from "./_core/mailer";
 import { ENV } from "./_core/env";
 import { SITE_FIELDS } from "@shared/siteSettings";
+import { bannerListSchema, HOME_BANNERS_KEY } from "@shared/homeBanners";
 import { ARTICLE_KINDS } from "@shared/slug";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
@@ -185,7 +186,24 @@ export const appRouter = router({
       cloudinary: Boolean(ENV.cloudinaryCloudName && ENV.cloudinaryApiKey && ENV.cloudinaryApiSecret),
       email: Boolean(ENV.smtpHost && ENV.smtpUser && ENV.smtpPassword),
     })),
-    settings: publicProcedure.query(() => dbm.getSiteSettings()),
+    settings: publicProcedure.query(async () => {
+      const settings = await dbm.getSiteSettings();
+      delete settings[HOME_BANNERS_KEY];
+      return settings;
+    }),
+    banners: publicProcedure.query(async () => {
+      const settings = await dbm.getSiteSettings();
+      try {
+        const result = bannerListSchema.safeParse(JSON.parse(settings[HOME_BANNERS_KEY] ?? "[]"));
+        return result.success ? result.data : [];
+      } catch {
+        return [];
+      }
+    }),
+    saveBanners: adminProcedure.input(bannerListSchema).mutation(async ({ input }) => {
+      await dbm.saveSiteSettings({ [HOME_BANNERS_KEY]: JSON.stringify(input) });
+      return input;
+    }),
     saveSettings: adminProcedure
       .input(z.object({ values: z.record(z.string().max(64), z.string().max(2000)) }))
       .mutation(async ({ input }) => {

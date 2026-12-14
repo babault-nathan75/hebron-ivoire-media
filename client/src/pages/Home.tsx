@@ -9,6 +9,7 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { LeadCard, MidCard, NewsItem, RowCard, Thumb, articleHref, rubriqueHref, type CardArticle } from "@/components/site/ArticleCard";
 import { AdaptiveImage } from "@/components/site/AdaptiveImage";
 import { useDocumentMeta } from "@/lib/seo";
+import { HomeBanners } from "@/components/site/HomeBanners";
 
 const when = (a: CardArticle) => new Date(a.publishedAt ?? a.createdAt).getTime();
 
@@ -71,6 +72,8 @@ export default function Home() {
       <SiteHeader />
 
       <main>
+        <HomeBanners />
+
         {view.empty && !isLoading && (
           <section className="np-empty">
             <div className="container">

@@ -9,6 +9,72 @@
   --np-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
 }
 
+.np-advertise {
+  --np-banner-ratio: 6.2 / 1;
+  --np-banner-radius: clamp(12px, 1.5vw, 24px);
+  margin-block: clamp(10px, 1.3vw, 18px) 0;
+}
+.np-advertise-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+  padding: clamp(16px, 3vw, 30px);
+  aspect-ratio: var(--np-banner-ratio);
+  border-radius: var(--np-banner-radius);
+  border-inline-start: 4px solid var(--orange);
+  background: var(--forest-deep) url('/brand/citedimpact-banner-desktop.webp') center / cover no-repeat;
+  color: #fff;
+}
+.np-advertise-banner:focus-visible { outline: 2px solid var(--forest-deep); outline-offset: 3px; }
+.np-advertise-title { font: 700 clamp(22px, 3vw, 32px)/1.15 var(--np-serif); }
+.np-advertise-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: #fff;
+  color: var(--forest-deep);
+  font-weight: 700;
+}
+.np-advertise-banner:is(:hover, :focus-visible) .np-advertise-cta { background: #ffdfb6; }
+
+.np-banner-slide {
+  display: block;
+  aspect-ratio: var(--np-banner-ratio);
+  border-radius: var(--np-banner-radius);
+  overflow: hidden;
+  background: var(--forest-deep);
+}
+.np-banner-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.np-banner-slide:focus-visible, .np-banner-controls button:focus-visible {
+  outline: 2px solid var(--forest-deep);
+  outline-offset: 3px;
+}
+.np-banner-controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; font-size: 13px; }
+.np-banner-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--np-rule);
+  background: var(--paper);
+  color: var(--forest-deep);
+  cursor: pointer;
+}
+.np-banner-controls button:hover { background: var(--sage-light); }
+
+@media (max-width: 900px) {
+  .np-advertise { --np-banner-ratio: 5 / 1; }
+}
+@media (max-width: 600px) {
+  .np-advertise { --np-banner-ratio: 4 / 1; }
+  .np-advertise-banner { background-image: url('/brand/citedimpact-banner-mobile.webp'); }
+}
+
 .np-kicker, .np-kicker-plain { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 6px; color: var(--orange-dark); font: 800 12px 'DM Sans', sans-serif; letter-spacing: .07em; text-transform: uppercase; }
 .np-kicker:hover { text-decoration: underline; text-underline-offset: 3px; }
 .np-byline { margin: 8px 0 0; color: var(--np-muted); font-size: 12.5px; }
