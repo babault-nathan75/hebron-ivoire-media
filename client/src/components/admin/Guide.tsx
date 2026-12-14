@@ -332,7 +332,7 @@ Un paragraphe avec du **gras**, de l'*italique* et un [lien](https://exemple.com
     icon: ImageIcon,
     body: (
       <>
-        <p>Les bannières s’affichent juste sous l’en-tête de la page d’accueil. Vous pouvez en enregistrer jusqu’à {MAX_HOME_BANNERS}. À partir de deux bannières, elles défilent toutes les six secondes dans l’ordre de la liste. Les lecteurs peuvent utiliser les flèches ou mettre le défilement en pause.</p>
+        <p>Les bannières s’affichent juste sous l’en-tête de la page d’accueil. Vous pouvez en enregistrer jusqu’à {MAX_HOME_BANNERS}. À partir de deux bannières, elles défilent toutes les quatre minutes dans l’ordre de la liste. Les lecteurs peuvent utiliser les flèches ou mettre le défilement en pause.</p>
         <h3>Ajouter ou remplacer un visuel</h3>
         <Steps>
           <li>Ouvrez <strong>Contenu du site → Bannières de la page d’accueil</strong>, puis cliquez sur <strong>Ajouter une bannière</strong>.</li>

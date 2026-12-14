@@ -11,7 +11,7 @@ const webAddress = z.string().trim().max(2000).refine((value) => {
 
 export const bannerListSchema = z.array(z.object({
   image: webAddress,
-  href: webAddress.or(z.literal("")),
+  href: z.string().trim().pipe(webAddress.or(z.literal(""))).default(""),
 })).max(MAX_HOME_BANNERS);
 
 export type HomeBanner = z.infer<typeof bannerListSchema>[number];

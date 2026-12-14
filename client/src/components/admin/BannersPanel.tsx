@@ -55,7 +55,7 @@ function BannerForm({ initialBanners }: { initialBanners: HomeBanner[] }) {
       <div className="admin-panel-head">
         <div>
           <h2>Bannières de la page d’accueil</h2>
-          <p>Une seule image par bannière, adaptée à tous les écrans. À partir de deux bannières, elles défilent toutes les six secondes.</p>
+          <p>Une seule image par bannière, adaptée à tous les écrans. À partir de deux bannières, elles défilent toutes les quatre minutes.</p>
         </div>
         <button className="editor-primary" type="submit" disabled={busy}><Save size={16} /> Enregistrer les bannières</button>
       </div>

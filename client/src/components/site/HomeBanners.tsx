@@ -3,7 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 
-const SLIDE_DURATION = 6000;
+const SLIDE_DURATION = 4 * 60 * 1000;
 
 export function HomeBanners() {
   const { data: banners = [] } = trpc.site.banners.useQuery(undefined, { staleTime: 30_000 });
