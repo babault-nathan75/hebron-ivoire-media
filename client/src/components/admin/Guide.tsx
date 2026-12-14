@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import { ADMIN_PATH } from "@shared/adminPath";
+import { MAX_HOME_BANNERS } from "@shared/homeBanners";
 
 type Section = { id: string; title: string; icon: typeof BookOpen; body: ReactNode };
 
@@ -312,7 +313,7 @@ Un paragraphe avec du **gras**, de l'*italique* et un [lien](https://exemple.com
     body: (
       <>
         <p>
-          L’onglet <strong>Contenu du site</strong> regroupe les textes fixes : slogan sous le logo, ville, description du site (affichée sur Google et dans les aperçus de partage),
+          Dans <strong>Contenu du site</strong>, la section <strong>Textes de la page publique</strong> regroupe le slogan sous le logo, la ville, la description du site (affichée sur Google et dans les aperçus de partage),
           titres des sections Agenda, Vidéos et Podcasts, bloc contact, pied de page, adresse e-mail de la rédaction et liens Facebook, Instagram, YouTube.
         </p>
         <ul>
@@ -322,6 +323,26 @@ Un paragraphe avec du **gras**, de l'*italique* et un [lien](https://exemple.com
           <li>La « note en bas de page » est facultative : vide, rien ne s’affiche.</li>
         </ul>
         <Tip>Pour les liens des réseaux sociaux, collez l’adresse complète de la page (commençant par <code>https://</code>).</Tip>
+      </>
+    ),
+  },
+  {
+    id: "bannieres-accueil",
+    title: "Gérer les bannières de l’accueil",
+    icon: ImageIcon,
+    body: (
+      <>
+        <p>Les bannières s’affichent juste sous l’en-tête de la page d’accueil. Vous pouvez en enregistrer jusqu’à {MAX_HOME_BANNERS}. À partir de deux bannières, elles défilent toutes les six secondes dans l’ordre de la liste. Les lecteurs peuvent utiliser les flèches ou mettre le défilement en pause.</p>
+        <h3>Ajouter ou remplacer un visuel</h3>
+        <Steps>
+          <li>Ouvrez <strong>Contenu du site → Bannières de la page d’accueil</strong>, puis cliquez sur <strong>Ajouter une bannière</strong>.</li>
+          <li>Cliquez sur <strong>« Cliquez ici pour importer votre bannière »</strong> et choisissez une image. Une seule image s’adapte à l’ordinateur, à la tablette et au téléphone. Pour remplacer un visuel, importez une nouvelle image dans sa bannière.</li>
+          <li>Si vous souhaitez rendre la bannière cliquable, indiquez un <strong>lien de destination</strong>, comme l’adresse complète d’une chaîne YouTube ou un chemin du site comme <code>/contact</code>. Laissez ce champ vide pour afficher le visuel sans lien.</li>
+          <li>Cliquez sur <strong>Enregistrer les bannières</strong>, puis ouvrez <strong>Voir le média</strong> pour vérifier l’affichage et le lien.</li>
+        </Steps>
+        <Tip>Préférez une image panoramique et gardez les logos et les textes vers le centre. Le cadrage varie selon la largeur de l’écran.</Tip>
+        <h3>Retirer une bannière</h3>
+        <p>Cliquez sur <strong>Retirer cette bannière</strong>, confirmez le retrait, puis cliquez sur <strong>Enregistrer les bannières</strong> pour l’appliquer à la page d’accueil.</p>
       </>
     ),
   },
@@ -461,7 +482,7 @@ export function Guide({ onNavigate }: { onNavigate?: (section: "dashboard" | "co
             <h2><Rocket size={18} /> En 5 minutes</h2>
             <ol>
               <li>Définissez votre <strong>mot de passe</strong> (bouton en bas du menu).</li>
-              <li>Ouvrez <strong>Contenu du site</strong> pour vérifier les textes et les liens des réseaux sociaux.</li>
+              <li>Ouvrez <strong>Contenu du site</strong> pour gérer les bannières de l’accueil, les textes et les liens des réseaux sociaux.</li>
               <li>Vérifiez les <strong>rubriques</strong> (onglet Rubriques) et créez celles dont vous avez besoin.</li>
               <li>Créez votre première <strong>publication</strong> (texte, vidéo ou podcast) en brouillon, avec une image.</li>
               <li>Relisez-le dans l’onglet <strong>Aperçu</strong>, puis passez-le en <strong>Publié</strong>.</li>
